@@ -1,139 +1,140 @@
-# 🏥 Sistema de Gestión de Citas para Clínica
+# 🏥 Sistema de Gestión de Citas Clínicas
 
-Sistema web desarrollado para gestionar y organizar el proceso de atención mediante la administración de cupos y citas, proporcionando herramientas para el personal de admisión y jefatura.
+**Prototipo V2 | Proyecto de investigación**
 
-El proyecto busca centralizar las operaciones relacionadas con la programación de citas, facilitar el control de disponibilidad y proporcionar información para el seguimiento administrativo.
+Sistema web desarrollado con Laravel para la gestión y administración de citas en un establecimiento de salud. El proyecto se encuentra en una etapa de desarrollo incremental y constituye la base tecnológica para una futura solución que incorporará un asistente conversacional inteligente.
 
----
-
-## 📌 Tabla de contenidos
-
-- [Descripción del proyecto](#-descripción-del-proyecto)
-- [Objetivos](#-objetivos)
-- [Funcionalidades](#-funcionalidades-principales)
-- [Roles del sistema](#-roles-y-permisos)
-- [Tecnologías utilizadas](#-tecnologías-utilizadas)
-- [Arquitectura del proyecto](#-arquitectura-del-proyecto)
-- [Requisitos previos](#-requisitos-previos)
-- [Instalación](#-instalación-y-configuración)
-- [Configuración de la base de datos](#-configuración-de-la-base-de-datos)
-- [Ejecución del sistema](#-ejecución-del-sistema)
-- [Pruebas](#-ejecución-de-pruebas)
-- [Rutas principales](#-rutas-principales)
-- [Seguridad](#-seguridad)
-- [Capturas de pantalla](#-capturas-de-pantalla)
-- [Mejoras futuras](#-mejoras-futuras)
-- [Autor](#-autor)
-- [Licencia](#-licencia)
+[![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
+[![PHP](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![License](https://img.shields.io/badge/Estado-En%20desarrollo-orange)](#estado-del-proyecto)
 
 ---
 
-## 📖 Descripción del proyecto
+## 📌 Descripción del proyecto
 
-El **Sistema de Gestión de Citas para Clínica** es una aplicación web orientada a facilitar la administración de citas y cupos de atención dentro de un establecimiento de salud.
+El **Sistema de Gestión de Citas Clínicas** es una aplicación web orientada a facilitar la administración de cupos y citas mediante una plataforma centralizada.
 
-La plataforma permite al personal autorizado gestionar los cupos disponibles, registrar citas, actualizar sus estados y consultar información administrativa mediante módulos diferenciados según los permisos de cada usuario.
+Actualmente, el proyecto se encuentra en su **versión 2 (V2)**, que incorpora funcionalidades para la gestión de cupos, registro y administración de citas, autenticación de usuarios y control de acceso según roles.
 
-Asimismo, incorpora un módulo de asistente y un apartado de reportes destinado al personal de jefatura.
+El desarrollo forma parte de un proyecto de investigación en Ingeniería de Sistemas e Informática, cuyo propósito es evolucionar el prototipo hacia un sistema web con asistente conversacional inteligente, capaz de facilitar las operaciones administrativas relacionadas con la gestión de citas.
 
-El sistema está desarrollado utilizando Laravel como framework principal, siguiendo una arquitectura web basada en el patrón MVC.
+La solución futura estará orientada a permitir que los usuarios interactúen mediante lenguaje natural para solicitar, consultar, confirmar, cancelar y reprogramar citas, manteniendo la administración centralizada de la información.
 
-## 🎯 Objetivos
+> **Importante:** Esta versión corresponde a un prototipo en evolución. Las funcionalidades planteadas en la investigación representan objetivos de desarrollo y no deben considerarse implementadas hasta que se incorporen y verifiquen en el sistema.
 
-### Objetivo general
+## 🎯 Propósito del proyecto
 
-Desarrollar un sistema web que facilite la gestión y organización de citas médicas mediante herramientas de administración de cupos, registro de citas y seguimiento de la información.
+Desarrollar progresivamente una solución web que contribuya a mejorar la gestión de citas en establecimientos de salud, facilitando las operaciones administrativas, optimizando los tiempos de atención y mejorando la calidad del registro de citas.
 
-### Objetivos específicos
+## 🚀 Funcionalidades actuales (V2)
 
-- Centralizar la administración de cupos y citas en una plataforma web.
-- Facilitar el registro y seguimiento de las citas.
-- Permitir la actualización de los estados de las citas.
-- Diferenciar las funcionalidades disponibles según el rol del usuario.
-- Proporcionar herramientas de consulta y reportes para la gestión administrativa.
+La versión actual contempla los siguientes módulos:
 
----
-
-## 🚀 Funcionalidades principales
-
-### 1. Autenticación de usuarios
-
-- Inicio de sesión mediante credenciales.
+### 1. Autenticación y acceso
+- Inicio de sesión de usuarios.
 - Cierre de sesión.
-- Restricción del acceso a los módulos según la autenticación.
-- Control de acceso mediante roles.
+- Protección de rutas mediante autenticación.
+- Control de acceso según roles.
 
 ### 2. Gestión de cupos
-
-- Consulta de los cupos registrados.
+- Consulta de cupos registrados.
 - Registro de nuevos cupos.
-- Eliminación de cupos existentes.
+- Eliminación de cupos.
 - Administración de la disponibilidad de atención.
 
 ### 3. Gestión de citas
-
 - Consulta de citas registradas.
 - Registro de nuevas citas.
 - Actualización del estado de las citas.
-- Administración de las operaciones relacionadas con la atención.
+- Administración de las operaciones relacionadas con las citas.
 
-### 4. Módulo de reportes
+### 4. Gestión por roles
+El sistema contempla dos perfiles principales:
 
-- Acceso restringido al personal con rol de jefatura.
-- Consulta de información administrativa.
-- Visualización de reportes del sistema.
+| Rol | Descripción |
+|---|---|
+| Admisión | Acceso a las operaciones de gestión de cupos y citas. |
+| Jefatura | Acceso a la gestión de cupos, citas y módulo de reportes. |
 
-### 5. Módulo de asistente
+### 5. Reportes
+- Módulo de consulta de reportes.
+- Acceso restringido al rol de jefatura.
 
-- Interfaz de acceso al asistente.
-- Envío de consultas mediante el módulo correspondiente.
-- Procesamiento de solicitudes a través del controlador del asistente.
-
-> Nota: El alcance específico de las respuestas y capacidades del asistente depende de su implementación interna.
+### 6. Módulo de asistente
+El prototipo cuenta con un módulo de asistente en desarrollo. Su alcance y capacidades se ampliarán progresivamente hasta alcanzar los requerimientos del asistente conversacional inteligente planteado en la investigación.
 
 ---
 
-## 👥 Roles y permisos
+## 🔮 Evolución prevista del sistema
 
-El sistema contempla dos roles principales:
+El proyecto evolucionará tomando como referencia la investigación titulada:
 
-| Rol | Permisos |
-|---|---|
-| **Admisión** | Acceso a la gestión de cupos y citas, además del módulo de asistente. |
-| **Jefatura** | Acceso a la gestión de cupos y citas, reportes y módulo de asistente. |
+**Influencia de un sistema web con asistente conversacional inteligente en la gestión de citas de usuarios de un centro de salud en Huánuco, 2027.**
 
-Los permisos se controlan mediante middleware de autenticación y autorización.
+La evolución contempla incorporar y fortalecer las siguientes funcionalidades:
+
+### 1. Asistente conversacional inteligente
+- Interacción con los usuarios mediante lenguaje natural.
+- Identificación de intenciones y procesamiento de solicitudes.
+- Respuestas a consultas administrativas.
+- Atención automatizada durante las 24 horas.
+- Derivación al personal cuando la solicitud no pueda resolverse.
+
+### 2. Automatización de la gestión de citas
+- Solicitud de citas mediante el asistente.
+- Consulta de disponibilidad de cupos.
+- Confirmación de citas.
+- Cancelación de citas.
+- Reprogramación de citas.
+- Actualización automática de los registros correspondientes.
+
+### 3. Validación y calidad de los registros
+- Validación de los datos ingresados.
+- Prevención de citas duplicadas.
+- Control de cruces de agenda.
+- Asignación únicamente de cupos disponibles.
+- Seguimiento de los estados de las citas.
+
+### 4. Reportes y seguimiento
+- Reportes de citas registradas.
+- Seguimiento de las operaciones realizadas.
+- Registro de conversaciones del asistente.
+- Información para evaluar el funcionamiento del sistema.
+
+### 5. Seguridad y protección de datos
+- Restricción de acceso según los permisos de cada usuario.
+- Protección de la información personal.
+- Tratamiento de los datos mínimos necesarios.
+- Cumplimiento de las disposiciones aplicables de protección de datos personales.
+
+**Delimitación del asistente:** sus funciones estarán restringidas a procesos administrativos de gestión de citas. No proporcionará diagnósticos médicos ni indicaciones clínicas.
 
 ---
 
 ## 🛠️ Tecnologías utilizadas
 
-Las siguientes tecnologías forman parte de la implementación del proyecto:
-
-| Tecnología | Utilización |
+| Tecnología | Descripción |
 |---|---|
-| PHP 8.3+ | Lenguaje de programación del backend |
-| Laravel 13 | Framework de desarrollo web |
-| Blade | Motor de plantillas |
-| HTML5 | Estructura de las interfaces |
-| CSS3 | Estilos de la interfaz |
-| JavaScript | Interactividad del frontend |
-| Tailwind CSS 4 | Diseño y estilos |
-| Vite 8 | Compilación de recursos frontend |
-| SQLite | Base de datos configurada por defecto |
-| PHPUnit 12 | Pruebas automatizadas |
-| Composer | Gestión de dependencias PHP |
-| npm | Gestión de dependencias frontend |
+| PHP | Lenguaje de programación del backend. |
+| Laravel 13 | Framework principal de desarrollo. |
+| Blade | Motor de plantillas para las vistas. |
+| HTML5 | Estructura de las interfaces. |
+| CSS3 | Presentación visual. |
+| JavaScript | Interactividad del frontend. |
+| Tailwind CSS 4 | Framework de estilos. |
+| Vite | Herramienta de compilación frontend. |
+| SQLite | Motor de base de datos de configuración inicial. |
+| PHPUnit | Framework de pruebas. |
+| Composer | Gestión de dependencias PHP. |
+| npm | Gestión de dependencias frontend. |
 
 ---
 
 ## 🏗️ Arquitectura del proyecto
 
-El sistema utiliza el patrón arquitectónico **Modelo-Vista-Controlador (MVC)** proporcionado por Laravel.
+La aplicación utiliza el patrón **Modelo-Vista-Controlador (MVC)** proporcionado por Laravel.
 
-Esta organización permite separar las responsabilidades de acceso a datos, procesamiento de solicitudes y presentación de información.
-
-### Estructura general
+La estructura principal del proyecto es la siguiente:
 
 ```text
 gestion-citas-clinica/
@@ -144,18 +145,13 @@ gestion-citas-clinica/
 │   └── Models/
 │
 ├── bootstrap/
-│
 ├── config/
-│
 ├── database/
 │   ├── migrations/
 │   ├── seeders/
 │   └── factories/
 │
-├── docs/
-│
 ├── public/
-│
 ├── resources/
 │   ├── views/
 │   ├── css/
@@ -165,47 +161,36 @@ gestion-citas-clinica/
 │   └── web.php
 │
 ├── storage/
-│
 ├── tests/
 │
 ├── .env.example
 ├── artisan
 ├── composer.json
 ├── package.json
-├── phpunit.xml
 └── vite.config.js
 ```
 
-### Descripción de los directorios
+### Organización general
 
-| Directorio | Responsabilidad |
-|---|---|
-| `app/` | Contiene la lógica principal de la aplicación, controladores y modelos. |
-| `bootstrap/` | Archivos de inicialización del framework. |
-| `config/` | Configuraciones generales del sistema. |
-| `database/` | Migraciones, seeders y factories de la base de datos. |
-| `docs/` | Documentación complementaria del proyecto. |
-| `public/` | Punto de entrada y recursos públicos. |
-| `resources/` | Vistas Blade, estilos y archivos JavaScript. |
-| `routes/` | Definición de las rutas de la aplicación. |
-| `storage/` | Archivos generados, registros y almacenamiento interno. |
-| `tests/` | Pruebas automatizadas. |
+- **Models:** representación y acceso a los datos.
+- **Controllers:** procesamiento de las solicitudes y lógica de aplicación.
+- **Views:** interfaces desarrolladas con Blade.
+- **Routes:** definición de las rutas y accesos del sistema.
+- **Migrations:** estructura y evolución de la base de datos.
+- **Tests:** pruebas automatizadas.
 
 ---
 
 ## 💻 Requisitos previos
 
-Antes de instalar el proyecto, asegúrate de contar con las siguientes herramientas:
+Para instalar y ejecutar el proyecto se requiere:
 
 - PHP 8.3 o superior.
 - Composer.
 - Node.js y npm.
 - Git.
-- Extensiones PHP requeridas por Laravel y el controlador de base de datos seleccionado.
-
-Se recomienda utilizar Visual Studio Code u otro editor compatible con PHP.
-
----
+- Extensiones PHP requeridas por Laravel.
+- Un motor de base de datos compatible con la configuración seleccionada.
 
 ## ⚙️ Instalación y configuración
 
@@ -215,257 +200,128 @@ Se recomienda utilizar Visual Studio Code u otro editor compatible con PHP.
 git clone https://github.com/val-com-24/gestion-citas-clinica.git
 ```
 
-### 2. Ingresar al directorio
+### 2. Ingresar al proyecto
 
 ```bash
 cd gestion-citas-clinica
 ```
 
-### 3. Instalar dependencias de PHP
+### 3. Instalar dependencias
 
 ```bash
 composer install
-```
-
-### 4. Instalar dependencias de JavaScript
-
-```bash
 npm install
 ```
 
-### 5. Crear el archivo de configuración
+### 4. Configurar las variables de entorno
 
-En Linux o macOS:
+Crear el archivo `.env` a partir del archivo de ejemplo.
 
-```bash
-cp .env.example .env
-```
-
-En Windows PowerShell:
+Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-### 6. Generar la clave de aplicación
+Linux / macOS:
+
+```bash
+cp .env.example .env
+```
+
+### 5. Generar la clave de aplicación
 
 ```bash
 php artisan key:generate
 ```
 
-### 7. Configurar la base de datos
+### 6. Configurar la base de datos
 
-Revisa la sección [Configuración de la base de datos](#-configuración-de-la-base-de-datos).
+Revisar las variables de conexión del archivo `.env` y verificar que la base de datos esté disponible.
 
-### 8. Ejecutar las migraciones
-
-```bash
-php artisan migrate
-```
-
-### 9. Ejecutar los seeders
-
-```bash
-php artisan db:seed
-```
-
-Este comando ejecuta el seeder principal configurado por el proyecto, que invoca `DatosInicialesSeeder`.
-
-### 10. Compilar los recursos frontend
-
-```bash
-npm run build
-```
-
----
-
-## 🗄️ Configuración de la base de datos
-
-El proyecto utiliza SQLite como configuración predeterminada en el archivo `.env.example`.
-
-### Configuración con SQLite
-
-En el archivo `.env`, configura:
+Para la configuración SQLite:
 
 ```env
 DB_CONNECTION=sqlite
 ```
 
-Asegúrate de que exista el archivo de base de datos:
+Crear el archivo de base de datos si todavía no existe:
 
 ```text
 database/database.sqlite
 ```
 
-Si no existe, puedes crearlo desde PowerShell:
-
-```powershell
-New-Item database/database.sqlite -ItemType File
-```
-
-Posteriormente, ejecuta:
+### 7. Ejecutar migraciones y datos iniciales
 
 ```bash
 php artisan migrate
+php artisan db:seed
 ```
 
-### Configuración alternativa con MySQL
-
-Si deseas utilizar MySQL, configura las siguientes variables en el archivo `.env`:
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=gestion_citas_clinica
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Crea previamente la base de datos en tu servidor MySQL y ejecuta las migraciones:
+### 8. Compilar los recursos frontend
 
 ```bash
-php artisan migrate
+npm run build
 ```
-
-> Importante: La configuración de conexión debe coincidir con el motor de base de datos que tengas instalado. No publiques archivos `.env` ni credenciales reales en el repositorio.
-
----
 
 ## ▶️ Ejecución del sistema
 
-Una vez completada la instalación, puedes iniciar el servidor de desarrollo mediante:
+Iniciar el servidor de desarrollo:
 
 ```bash
 php artisan serve
 ```
 
-Para trabajar simultáneamente con los recursos frontend durante el desarrollo, abre otra terminal y ejecuta:
+En otra terminal, para trabajar con los recursos frontend:
 
 ```bash
 npm run dev
 ```
 
-Por defecto, Laravel estará disponible en:
+Acceder desde el navegador:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-La ruta principal redirige al módulo de gestión de cupos. Para acceder al sistema, utiliza una cuenta previamente registrada o creada mediante los datos iniciales del proyecto.
+## 🧪 Pruebas
 
----
-
-## 🧪 Ejecución de pruebas
-
-El proyecto incluye PHPUnit para ejecutar pruebas automatizadas.
-
-Para ejecutar todas las pruebas:
+Para ejecutar las pruebas automatizadas:
 
 ```bash
 php artisan test
 ```
 
-También puedes utilizar:
+También se puede utilizar:
 
 ```bash
 composer test
 ```
 
-Este comando ejecuta las pruebas configuradas en el proyecto.
+---
+
+## 📂 Repositorio
+
+Código fuente del proyecto:
+
+[GitHub - gestion-citas-clinica](https://github.com/val-com-24/gestion-citas-clinica)
+
+## 📈 Estado del proyecto
+
+**Versión actual: V2 – Prototipo en desarrollo.**
+
+El sistema continuará evolucionando mediante nuevas versiones, incorporando progresivamente las funcionalidades establecidas en los requerimientos de la investigación.
+
+Las futuras actualizaciones contemplarán mejoras en la gestión de citas, automatización de operaciones administrativas, integración del asistente conversacional inteligente y mecanismos para evaluar el desempeño de la solución.
+
+## 👨‍💻 Autores
+
+Proyecto desarrollado en el marco de la formación académica de Ingeniería de Sistemas e Informática.
+
+**Investigación asociada:**
+
+*Influencia de un sistema web con asistente conversacional inteligente en la gestión de citas de usuarios de un centro de salud en Huánuco, 2027.*
 
 ---
 
-## 🔗 Rutas principales
-
-Las siguientes rutas están definidas en `routes/web.php`:
-
-| Método | Ruta | Descripción | Acceso |
-|---|---|---|---|
-| GET | `/` | Redirección al módulo de cupos | Público |
-| GET | `/login` | Formulario de inicio de sesión | Invitados |
-| POST | `/login` | Procesamiento del inicio de sesión | Público |
-| POST | `/logout` | Cierre de sesión | Autenticado |
-| GET | `/cupos` | Consulta de cupos | Admisión / Jefatura |
-| POST | `/cupos` | Registro de cupos | Admisión / Jefatura |
-| DELETE | `/cupos/{id}` | Eliminación de cupos | Admisión / Jefatura |
-| GET | `/citas` | Consulta de citas | Admisión / Jefatura |
-| POST | `/citas` | Registro de citas | Admisión / Jefatura |
-| POST | `/citas/{id}/estado` | Actualización del estado | Admisión / Jefatura |
-| GET | `/reportes` | Consulta de reportes | Jefatura |
-| GET | `/asistente` | Interfaz del asistente | Admisión / Jefatura |
-| POST | `/asistente` | Envío de consultas al asistente | Admisión / Jefatura |
-
----
-
-## 🔐 Seguridad
-
-El sistema incorpora mecanismos de seguridad proporcionados por Laravel y configuraciones propias de la aplicación:
-
-- Autenticación de usuarios.
-- Middleware para proteger rutas privadas.
-- Autorización mediante roles.
-- Separación de permisos entre admisión y jefatura.
-- Configuración de variables sensibles mediante `.env`.
-- Protección de solicitudes web mediante los mecanismos de seguridad de Laravel.
-
----
-
-## 📸 Capturas de pantalla
-
-En esta sección se incorporarán imágenes de las principales interfaces del sistema para mostrar visualmente sus funcionalidades.
-
-Se recomienda incluir:
-
-| Captura | Contenido |
-|---|---|
-| `login.png` | Pantalla de inicio de sesión |
-| `cupos.png` | Panel de gestión de cupos |
-| `citas.png` | Interfaz de gestión de citas |
-| `reportes.png` | Módulo de reportes |
-| `asistente.png` | Módulo de asistente |
-
-Para incorporarlas, crea el directorio:
-
-```text
-docs/screenshots/
-```
-
-Y agrega las imágenes correspondientes. Posteriormente, puedes mostrarlas en este README utilizando:
-
-```markdown
-![Inicio de sesión](docs/screenshots/login.png)
-```
-
----
-
-## 🔮 Mejoras futuras
-
-Entre las posibles mejoras y ampliaciones del sistema se consideran:
-
-- Ampliación de las herramientas de generación de reportes.
-- Incorporación de notificaciones relacionadas con las citas.
-- Mejoras en el seguimiento y control de la disponibilidad.
-- Ampliación de los mecanismos de auditoría.
-- Optimización de la experiencia de usuario.
-- Incorporación de nuevas herramientas para facilitar la gestión administrativa.
-
-Estas propuestas representan posibilidades de evolución y no necesariamente funcionalidades implementadas actualmente.
-
----
-
-## 👨‍💻 Autor
-
-**Proyecto:** Sistema de Gestión de Citas para Clínica
-
-**Repositorio:** [gestion-citas-clinica](https://github.com/val-com-24/gestion-citas-clinica)
-
-Desarrollado como proyecto de software orientado a la gestión y organización de procesos de atención en establecimientos de salud.
-
----
-
-## 📄 Licencia
-
-La licencia del proyecto debe establecerse y documentarse según la decisión de sus autores.
-
-Consulta las condiciones de distribución y uso antes de incorporar una licencia definitiva.
+**Nota:** Este README describe el estado actual del prototipo y su evolución prevista. La documentación se actualizará conforme se implementen y validen nuevas funcionalidades.

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\{LoginController, CupoController, CitaWebController, ReporteController};
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AsistenteController;
+use App\Http\Controllers\Api\CitaController;
 
 
 Route::get('/', fn () => redirect('/cupos'));
@@ -19,13 +20,13 @@ Route::middleware(['auth', 'rol:admision,jefatura'])->group(function () {
     Route::get('/citas', [CitaWebController::class, 'index']);
     Route::post('/citas', [CitaWebController::class, 'store']);
     Route::post('/citas/{id}/estado', [CitaWebController::class, 'estado']);
+    Route::post('/citas/{id}/reprogramar', [CitaController::class, 'reprogramar']);
 });
 
 Route::middleware(['auth', 'rol:jefatura'])->group(function () {
     Route::get('/reportes', [ReporteController::class, 'index']);
 });
 
-Route::middleware(['auth', 'rol:admision,jefatura'])->group(function () {
-    Route::get('/asistente', fn () => view('asistente'))->name('asistente');
-    Route::post('/asistente', [AsistenteController::class, 'responder']);
-});
+// Asistente público: el usuario se identifica con su DNI y el código de la cita (RF-11)
+Route::get('/asistente', fn () => view('asistente'))->name('asistente');
+Route::post('/asistente', [AsistenteController::class, 'responder'])->middleware('throttle:40,1');

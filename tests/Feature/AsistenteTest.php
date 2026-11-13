@@ -1,0 +1,79 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\{Cupo, Paciente, Profesional};
+use App\Services\{AsistenteService, CitaService};
+use Database\Seeders\DatosInicialesSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AsistenteTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatosInicialesSeeder::class);
+    }
+
+    private function cupo(string $servicio, int $dias, string $hora): Cupo
+    {
+        $prof = Profesional::whereHas('especialidad', fn ($q) => $q->where('nombre', $servicio))->first();
+        return Cupo::create(['profesional_id' => $prof->id, 'fecha' => now()->addDays($dias)->toDateString(),
+            'hora' => $hora, 'estado' => 'libre']);
+    }
+
+    public function test_reserva_en_lenguaje_natural_pasa_por_el_servicio(): void
+    {
+        $c = $this->cupo('Odontología', 1, '09:00:00');
+        $a = app(AsistenteService::class);
+
+        $r = $a->procesar([], 'quiero sacar una cita de odontología', 'texto');
+        $this->assertSame('dni', $r['estado']['paso']);
+        $r = $a->procesar($r['estado'], '12345678', 'texto');
+        $this->assertSame('cupo', $r['estado']['paso']);
+        $r = $a->procesar($r['estado'], '1', 'boton');
+        $this->assertSame('confirmar', $r['estado']['paso']);
+        $r = $a->procesar($r['estado'], 'sí', 'texto');
+
+        $this->assertStringContainsString('CIT-', $r['respuesta']);
+        $this->assertDatabaseHas('citas', ['canal' => 'asistente', 'estado' => 'programada']);
+        $this->assertSame('ocupado', $c->fresh()->estado);
+    }
+
+    public function test_reprogramar_libera_el_cupo_anterior(): void
+    {
+        $c1 = $this->cupo('Odontología', 1, '09:00:00');
+        $c2 = $this->cupo('Odontología', 2, '10:00:00');
+        $svc = app(CitaService::class);
+        $cita = $svc->reservar(Paciente::where('dni', '12345678')->first(), $c1->id, null, 'consola');
+
+        $svc->reprogramar($cita, $c2->id);
+
+        $this->assertSame('libre', $c1->fresh()->estado);
+        $this->assertSame('ocupado', $c2->fresh()->estado);
+        $this->assertSame($c2->id, $cita->fresh()->cupo_id);
+        $this->assertDatabaseHas('cita_estados', ['cita_id' => $cita->id, 'estado' => 'reprogramada']);
+    }
+
+    public function test_mensaje_clinico_no_recibe_orientacion(): void
+    {
+        $r = app(AsistenteService::class)->procesar([], 'tengo fiebre, qué medicamento tomo', 'texto');
+        $this->assertStringContainsString('síntomas', $r['respuesta']);
+        $this->assertArrayNotHasKey('intencion', $r['estado']);
+    }
+
+    public function test_no_permite_cita_duplicada_el_mismo_dia(): void
+    {
+        $c1 = $this->cupo('Odontología', 1, '09:00:00');
+        $c2 = $this->cupo('Odontología', 1, '10:00:00');
+        $svc = app(CitaService::class);
+        $pac = Paciente::where('dni', '12345678')->first();
+        $svc->reservar($pac, $c1->id, null, 'consola');
+
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $svc->reservar($pac, $c2->id, null, 'consola');
+    }
+}

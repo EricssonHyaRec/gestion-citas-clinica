@@ -33,7 +33,7 @@ class CitaController extends Controller
             ? \Carbon\Carbon::parse($request->inicio_registro)
             : now();
 
-        $cita = $servicio->reservar($paciente, (int) $request->cupo_id, $request->user()->id, 'app', now());
+        $cita = $servicio->reservar($paciente, (int) $request->cupo_id, $request->user()->id, 'app', $inicio);
 
         return response()->json($cita->load('cupo.profesional.especialidad'), 201);
     }
@@ -50,5 +50,14 @@ class CitaController extends Controller
         $servicio->cancelar($cita);
 
         return response()->json(['mensaje' => 'Cita cancelada y cupo liberado']);
+    }
+    public function reprogramar(Request $request, $id, CitaService $servicio)
+    {
+        $request->validate(['cupo_id' => 'required|exists:cupos,id']);
+
+        $paciente = $request->user()->paciente;
+        $cita = Cita::where('paciente_id', $paciente?->id)->findOrFail($id);
+
+        return response()->json($servicio->reprogramar($cita, (int) $request->cupo_id, $request->user()->id));
     }
 }

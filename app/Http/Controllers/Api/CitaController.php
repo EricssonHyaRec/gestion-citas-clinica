@@ -33,7 +33,7 @@ class CitaController extends Controller
             ? \Carbon\Carbon::parse($request->inicio_registro)
             : now();
 
-        $cita = $servicio->reservar($paciente, (int) $request->cupo_id, $request->user()->id, 'app', $inicio);
+        $cita = $servicio->reservar($paciente, (int) $request->cupo_id, $request->user()->id, 'web', $inicio);
 
         return response()->json($cita->load('cupo.profesional.especialidad'), 201);
     }

@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Cita extends Model
 {
+    public const CANALES = ['presencial', 'telefonico', 'web'];
+
+    protected $attributes = ['canal' => 'web'];
+    
     protected $fillable = ['codigo', 'paciente_id', 'cupo_id', 'estado', 'canal',
         'registrada_por', 'inicio_registro_at', 'emision_at', 'llegada_at'];
 

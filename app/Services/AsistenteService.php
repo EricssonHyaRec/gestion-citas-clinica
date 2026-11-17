@@ -150,7 +150,7 @@ class AsistenteService
         }
 
         try {
-            $cita = $this->citas->reservar($paciente, $cupo->id, $userId, 'asistente', $this->inicio($estado));
+            $cita = $this->citas->reservar($paciente, $cupo->id, $userId, 'web', $this->inicio($estado));
         } catch (HttpException $ex) {
             if (str_contains($ex->getMessage(), 'cupo')) {
                 $estado['cupo_id'] = null;

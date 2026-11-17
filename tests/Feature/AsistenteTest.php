@@ -16,6 +16,7 @@ class AsistenteTest extends TestCase
     {
         parent::setUp();
         $this->seed(DatosInicialesSeeder::class);
+        Cupo::query()->delete(); // los cupos del seeder se cruzaban con los de cada prueba
     }
 
     private function cupo(string $servicio, int $dias, string $hora): Cupo
@@ -75,5 +76,11 @@ class AsistenteTest extends TestCase
 
         $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
         $svc->reservar($pac, $c2->id, null, 'consola');
+    }
+    public function test_canal_invalido_se_rechaza(): void
+    {
+        $c = $this->cupo('Odontología', 1, '09:00:00');
+        $this->expectException(\InvalidArgumentException::class);
+        app(CitaService::class)->reservar(Paciente::where('dni', '12345678')->first(), $c->id, null, 'consola');
     }
 }

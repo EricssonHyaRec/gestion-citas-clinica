@@ -32,6 +32,7 @@ class CitaWebController extends Controller
             'telefono' => 'nullable|string|max:15',
             'cupo_id' => 'required|exists:cupos,id',
             'inicio_registro' => 'nullable|date',
+            'canal' => 'required|in:presencial,telefonico',
         ]);
 
         $paciente = Paciente::firstOrCreate(
@@ -44,7 +45,7 @@ class CitaWebController extends Controller
                 $paciente,
                 (int) $d['cupo_id'],
                 $request->user()->id,
-                'consola',
+                $d['canal'],
                 isset($d['inicio_registro']) ? Carbon::parse($d['inicio_registro']) : now()
             );
         } catch (HttpException $e) {
@@ -56,22 +57,18 @@ class CitaWebController extends Controller
 
     public function estado(Request $request, $id, CitaService $servicio)
     {
-        $request->validate(['estado' => 'required|in:confirmada,llegada,atendida,ausente,cancelada']);
+        $request->validate(['estado' => 'required|in:confirmada,cancelada']);
 
         $cita = Cita::findOrFail($id);
 
-        if (!in_array($cita->estado, ['programada', 'confirmada'])) {
+        if (!in_array($cita->estado, ['programada', 'confirmada'], true)) {
             return back()->withErrors(['cita' => 'La cita ya está cerrada']);
         }
 
-        $nuevo = $request->estado;
-
-        if ($nuevo === 'llegada') {
-            $cita->update(['llegada_at' => now()]);
-        } elseif ($nuevo === 'cancelada') {
+        if ($request->estado === 'cancelada') {
             $servicio->cancelar($cita);
         } else {
-            $servicio->cambiarEstado($cita, $nuevo);
+            $servicio->cambiarEstado($cita, 'confirmada');
         }
 
         return back()->with('ok', 'Cita actualizada');

@@ -12,6 +12,10 @@ class CitaService
     {
         $inicio = $inicio ?? now();
 
+        if (!in_array($canal, Cita::CANALES, true)) {
+        throw new \InvalidArgumentException("Canal no válido: $canal");
+        }
+
         return DB::transaction(function () use ($paciente, $cupoId, $userId, $canal, $inicio) {
             $cupo = Cupo::with('profesional')->lockForUpdate()->findOrFail($cupoId);
 

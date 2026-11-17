@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Bitacora, Cita};
+use App\Models\{Bitacora, Cita, CitaEstado};
 use Illuminate\Http\Request;
 
 class ReporteController extends Controller
@@ -13,17 +13,13 @@ class ReporteController extends Controller
         $desde = $request->input('desde', now()->startOfMonth()->toDateString());
         $hasta = $request->input('hasta', now()->toDateString());
 
-        $citas = Cita::with('cupo', 'estados')
-            ->whereHas('cupo', fn ($q) => $q->whereBetween('fecha', [$desde, $hasta]))
-            ->get();
+        $citas = Cita::whereHas('cupo', fn ($q) => $q->whereBetween('fecha', [$desde, $hasta]))->get();
 
         $porEstado = $citas->groupBy('estado')->map->count();
-        $atendidas = $porEstado->get('atendida', 0);
-        $ausentes = $porEstado->get('ausente', 0);
-        $cerradas = $atendidas + $ausentes;
+        $porCanal  = $citas->groupBy('canal')->map->count();
 
-        $ausentismo = $cerradas ? round($ausentes / $cerradas * 100, 1) : null;
-        $cumplimiento = $cerradas ? round($atendidas / $cerradas * 100, 1) : null;
+        $reprogramaciones = CitaEstado::where('estado', 'reprogramada')
+            ->whereBetween('created_at', [$desde . ' 00:00:00', $hasta . ' 23:59:59'])->count();
 
         $programacion = $citas
             ->filter(fn ($c) => $c->inicio_registro_at && $c->emision_at)
@@ -32,11 +28,6 @@ class ReporteController extends Controller
                 'cantidad' => $g->count(),
                 'segundos' => round($g->avg(fn ($c) => abs($c->emision_at->diffInSeconds($c->inicio_registro_at))), 1),
             ]);
-
-        $esperas = $citas
-            ->filter(fn ($c) => $c->llegada_at && $c->estados->firstWhere('estado', 'atendida'))
-            ->map(fn ($c) => abs($c->estados->firstWhere('estado', 'atendida')->created_at->diffInMinutes($c->llegada_at)));
-        $esperaPromedio = $esperas->count() ? round($esperas->avg(), 1) : null;
 
         $api = Bitacora::whereBetween('created_at', [$desde . ' 00:00:00', $hasta . ' 23:59:59'])->get();
         $apiTotal = $api->count();
@@ -47,10 +38,9 @@ class ReporteController extends Controller
             'hasta' => $hasta,
             'total' => $citas->count(),
             'porEstado' => $porEstado,
-            'ausentismo' => $ausentismo,
-            'cumplimiento' => $cumplimiento,
+            'porCanal' => $porCanal,
+            'reprogramaciones' => $reprogramaciones,
             'programacion' => $programacion,
-            'esperaPromedio' => $esperaPromedio,
             'apiTotal' => $apiTotal,
             'apiExito' => $apiTotal ? round($apiExitosas / $apiTotal * 100, 1) : null,
             'apiMs' => $apiTotal ? round($api->avg('tiempo_ms'), 1) : null,

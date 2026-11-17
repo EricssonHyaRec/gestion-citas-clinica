@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -650,27 +649,18 @@
             </article>
 
             <article class="stat">
-                <span class="stat-label">Ausentismo</span>
-                <strong class="stat-value">
-                    {{ $ausentismo !== null ? $ausentismo . ' %' : '—' }}
-                </strong>
+                <span class="stat-label">Reprogramaciones</span>
+                <strong class="stat-value">{{ $reprogramaciones }}</strong>
             </article>
 
             <article class="stat">
-                <span class="stat-label">Cumplimiento de citas</span>
-                <strong class="stat-value">
-                    {{ $cumplimiento !== null ? $cumplimiento . ' %' : '—' }}
-                </strong>
+                <span class="stat-label">Citas canceladas</span>
+                <strong class="stat-value">{{ $porEstado->get('cancelada', 0) }}</strong>
             </article>
 
             <article class="stat">
-                <span class="stat-label">Espera promedio (Llegó → Atendida)</span>
-                <strong class="stat-value">
-                    {{ $esperaPromedio !== null ? $esperaPromedio : '—' }}
-                    @if($esperaPromedio !== null)
-                        <span class="stat-unit">min</span>
-                    @endif
-                </strong>
+                <span class="stat-label">Citas confirmadas</span>
+                <strong class="stat-value">{{ $porEstado->get('confirmada', 0) }}</strong>
             </article>
 
         </section>
@@ -712,11 +702,48 @@
             </div>
         </section>
 
-        <!-- Tiempo de programación -->
+        <!-- Citas por canal -->
+        <section class="card" aria-labelledby="titulo-canales">
+
+            <div class="card-h">
+                <h2 id="titulo-canales">Citas por canal</h2>
+                <span class="pill">Distribución</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Canal</th>
+                            <th>Cantidad</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @forelse($porCanal as $canal => $n)
+                            <tr>
+                                <td>{{ $canal }}</td>
+                                <td class="number">{{ $n }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="2" class="empty">
+                                    Sin citas en el período
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+
+                </table>
+            </div>
+        </section>
+
+        <!-- Tiempo de registro en el sistema -->
         <section class="card" aria-labelledby="titulo-programacion">
 
             <div class="card-h">
-                <h2 id="titulo-programacion">Tiempo de programación por canal</h2>
+                <h2 id="titulo-programacion">Tiempo de registro en el sistema por canal</h2>
                 <span class="pill">Rendimiento</span>
             </div>
 

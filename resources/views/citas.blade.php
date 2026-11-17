@@ -183,6 +183,13 @@
                     @error('cupo_id') <div class="msg">{{ $message }}</div> @enderror
                     @if($cupos->isEmpty()) <div class="msg">No hay cupos disponibles. Registre nuevos cupos en la sección Cupos.</div> @endif
                 </div>
+                <div class="field">
+                    <label for="canal">Canal de la solicitud</label>
+                    <select id="canal" name="canal" required>
+                        <option value="presencial" @selected(old('canal', 'presencial') === 'presencial')>Presencial</option>
+                        <option value="telefonico" @selected(old('canal') === 'telefonico')>Telefónico</option>
+                    </select>
+                </div>
             </div>
             <div class="actions">
                 <button type="submit" class="btn" id="btn-reg" @if($cupos->isEmpty()) disabled @endif>Registrar cita</button>
@@ -211,15 +218,14 @@
                         <td>{{ $c->canal }}</td>
                         <td>
                             <span class="st st-{{ $c->estado }}">{{ $c->estado }}</span>
-                            @if($c->llegada_at)<span class="arr">Llegó</span>@endif
                         </td>
                         <td>
                             @if(in_array($c->estado, ['programada','confirmada']))
                                 <div class="acts">
-                                @foreach(['confirmada'=>'Confirmar','llegada'=>'Llegó','atendida'=>'Atendida','ausente'=>'Ausente','cancelada'=>'Cancelar'] as $valor => $texto)
+                                @foreach(['confirmada' => 'Confirmar', 'cancelada' => 'Cancelar'] as $valor => $texto)
                                     @continue($valor === $c->estado)
                                     <form method="POST" action="/citas/{{ $c->id }}/estado"
-                                          @if(in_array($valor, ['cancelada','ausente'])) data-confirm="¿Marcar la cita {{ $c->codigo }} como {{ strtolower($texto) === 'cancelar' ? 'cancelada' : 'ausente' }}?" @endif>
+                                        @if($valor === 'cancelada') data-confirm="¿Cancelar la cita {{ $c->codigo }}?" @endif>
                                         @csrf
                                         <input type="hidden" name="estado" value="{{ $valor }}">
                                         <button type="submit" class="btn-sm {{ $valor === 'cancelada' ? 'danger' : '' }}">{{ $texto }}</button>

@@ -66,7 +66,7 @@ class CitaWebController extends Controller
         }
 
         if ($request->estado === 'cancelada') {
-            $servicio->cancelar($cita);
+            $servicio->cancelar($cita, now(), 'presencial', $request->user()->id);
         } else {
             $servicio->cambiarEstado($cita, 'confirmada');
         }

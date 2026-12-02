@@ -10,4 +10,5 @@ class Paciente extends Model
 
     public function user() { return $this->belongsTo(User::class); }
     public function citas() { return $this->hasMany(Cita::class); }
+    public function consentimientos() { return $this->hasMany(Consentimiento::class); }
 }

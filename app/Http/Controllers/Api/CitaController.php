@@ -47,7 +47,7 @@ class CitaController extends Controller
             return response()->json(['mensaje' => 'La cita no se puede cancelar'], 422);
         }
 
-        $servicio->cancelar($cita);
+        $servicio->cancelar($cita, now(), 'web', $request->user()->id);
 
         return response()->json(['mensaje' => 'Cita cancelada y cupo liberado']);
     }
@@ -58,6 +58,6 @@ class CitaController extends Controller
         $paciente = $request->user()->paciente;
         $cita = Cita::where('paciente_id', $paciente?->id)->findOrFail($id);
 
-        return response()->json($servicio->reprogramar($cita, (int) $request->cupo_id, $request->user()->id));
+        return response()->json($servicio->reprogramar($cita, (int) $request->cupo_id, $request->user()->id, now(), 'web'));
     }
 }

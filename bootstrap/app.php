@@ -15,7 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(append: [\App\Http\Middleware\RegistrarBitacora::class]);
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/login');
-        $middleware->alias(['rol' => \App\Http\Middleware\VerificarRol::class]);
+        $middleware->alias([
+            'rol' => \App\Http\Middleware\VerificarRol::class,
+            'bitacora' => \App\Http\Middleware\RegistrarBitacora::class,
+        ]);
         
         })
     ->withExceptions(function (Exceptions $exceptions): void {

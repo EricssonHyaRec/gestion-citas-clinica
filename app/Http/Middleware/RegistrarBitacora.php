@@ -16,11 +16,12 @@ class RegistrarBitacora
 
         try {
             Bitacora::create([
-                'user_id' => $request->user('sanctum')?->id,
+                'user_id' => $request->user()?->id ?? $request->user('sanctum')?->id,
                 'operacion' => $request->method() . ' /' . $request->path(),
                 'resultado' => $response->getStatusCode() < 400 ? 'exitoso' : 'error',
                 'codigo_http' => $response->getStatusCode(),
                 'tiempo_ms' => $ms,
+                'periodo' => config('medicion.periodo'),
             ]);
         } catch (\Throwable $e) {
             // la bitácora nunca debe romper la respuesta de la API

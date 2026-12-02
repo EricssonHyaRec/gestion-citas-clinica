@@ -11,7 +11,7 @@ class Cita extends Model
     protected $attributes = ['canal' => 'web'];
     
     protected $fillable = ['codigo', 'paciente_id', 'cupo_id', 'estado', 'canal',
-        'registrada_por', 'inicio_registro_at', 'emision_at', 'llegada_at'];
+        'registrada_por', 'inicio_registro_at', 'emision_at', 'llegada_at', 'periodo'];
 
     protected $casts = [
         'inicio_registro_at' => 'datetime',

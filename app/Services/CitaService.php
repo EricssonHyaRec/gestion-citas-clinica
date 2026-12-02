@@ -2,19 +2,17 @@
 
 namespace App\Services;
 
-use App\Models\{Cita, CitaEstado, Cupo, Paciente};
+use App\Models\{Cita, CitaEstado, Cupo, Paciente, Tramite};
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Carbon\Carbon;
+
 class CitaService
 {
     public function reservar(Paciente $paciente, int $cupoId, ?int $userId, string $canal, $inicio = null): Cita
     {
+        $this->validarCanal($canal);
         $inicio = $inicio ?? now();
-
-        if (!in_array($canal, Cita::CANALES, true)) {
-        throw new \InvalidArgumentException("Canal no válido: $canal");
-        }
 
         return DB::transaction(function () use ($paciente, $cupoId, $userId, $canal, $inicio) {
             $cupo = Cupo::with('profesional')->lockForUpdate()->findOrFail($cupoId);
@@ -39,6 +37,7 @@ class CitaService
                 'cupo_id' => $cupo->id,
                 'estado' => 'programada',
                 'canal' => $canal,
+                'periodo' => config('medicion.periodo'),
                 'registrada_por' => $userId,
                 'inicio_registro_at' => $inicio,
                 'emision_at' => now(),
@@ -46,10 +45,32 @@ class CitaService
 
             $cupo->update(['estado' => 'ocupado']);
             CitaEstado::create(['cita_id' => $cita->id, 'estado' => 'programada']);
+            $this->registrarTramite('obtencion', $canal, $inicio, $cita, $userId);
 
             return $cita;
         });
     }
+
+    public function cancelar(Cita $cita, $inicio = null, string $canal = 'presencial', ?int $userId = null): void
+    {
+        $this->validarCanal($canal);
+
+        DB::transaction(function () use ($cita, $inicio, $canal, $userId) {
+            $cita->update(['estado' => 'cancelada']);
+            $cita->cupo->update(['estado' => 'libre']);
+            CitaEstado::create(['cita_id' => $cita->id, 'estado' => 'cancelada']);
+            $this->registrarTramite('cancelacion', $canal, $inicio, $cita, $userId);
+        });
+    }
+
+    public function cambiarEstado(Cita $cita, string $estado): void
+    {
+        DB::transaction(function () use ($cita, $estado) {
+            $cita->update(['estado' => $estado]);
+            CitaEstado::create(['cita_id' => $cita->id, 'estado' => $estado]);
+        });
+    }
+
     /** Próximos cupos libres de un servicio (futuros), opcionalmente desde una fecha. */
     public function cuposLibres(int $especialidadId, ?string $desde = null, int $limite = 5, ?int $excluirCupoId = null)
     {
@@ -66,10 +87,12 @@ class CitaService
             ->limit($limite)->get();
     }
 
-/** RF-12: cambia la cita a otro cupo libre del mismo servicio y libera el anterior. */
-    public function reprogramar(Cita $cita, int $nuevoCupoId, ?int $userId = null): Cita
+    /** RF-12: cambia la cita a otro cupo libre del mismo servicio y libera el anterior. */
+    public function reprogramar(Cita $cita, int $nuevoCupoId, ?int $userId = null, $inicio = null, string $canal = 'presencial'): Cita
     {
-        return DB::transaction(function () use ($cita, $nuevoCupoId) {
+        $this->validarCanal($canal);
+
+        return DB::transaction(function () use ($cita, $nuevoCupoId, $userId, $inicio, $canal) {
             $cita = Cita::with('cupo.profesional')->lockForUpdate()->findOrFail($cita->id);
 
             if (!in_array($cita->estado, ['programada', 'confirmada'], true)) {
@@ -111,27 +134,34 @@ class CitaService
                 'estado'  => 'reprogramada',
                 'detalle' => "cupo {$anterior->id} → {$nuevo->id}",
             ]);
+            $this->registrarTramite('reprogramacion', $canal, $inicio, $cita, $userId);
 
             return $cita->load('cupo.profesional.especialidad');
         });
     }
 
-    public function cancelar(Cita $cita): void
+    /** Instrumento 1 (fuente: sistema): duración de cada trámite. */
+    public function registrarTramite(string $tipo, string $canal, $inicio, ?Cita $cita, ?int $userId): void
     {
-        DB::transaction(function () use ($cita) {
-            $cita->update(['estado' => 'cancelada']);
-            $cita->cupo->update(['estado' => 'libre']);
-            CitaEstado::create(['cita_id' => $cita->id, 'estado' => 'cancelada']);
-        });
+        $inicio = $inicio ? Carbon::parse($inicio) : now();
+        $fin = now();
+
+        Tramite::create([
+            'tipo' => $tipo,
+            'canal' => $canal,
+            'cita_id' => $cita?->id,
+            'user_id' => $userId,
+            'inicio_at' => $inicio,
+            'termino_at' => $fin,
+            'duracion_seg' => abs($fin->getTimestamp() - $inicio->getTimestamp()),
+            'periodo' => config('medicion.periodo'),
+        ]);
     }
 
-    public function cambiarEstado(Cita $cita, string $estado): void
+    private function validarCanal(string $canal): void
     {
-        DB::transaction(function () use ($cita, $estado) {
-            $cita->update(['estado' => $estado]);
-            CitaEstado::create(['cita_id' => $cita->id, 'estado' => $estado]);
-        });
+        if (!in_array($canal, Cita::CANALES, true)) {
+            throw new \InvalidArgumentException("Canal no válido: $canal");
+        }
     }
-        /** Próximos cupos libres de un servicio (futuros), opcionalmente desde una fecha. */
-
 }

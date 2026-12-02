@@ -12,7 +12,7 @@ Route::get('/login', [LoginController::class, 'form'])->name('login')->middlewar
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout']);
 
-Route::middleware(['auth', 'rol:admision,jefatura'])->group(function () {
+Route::middleware(['auth', 'rol:admision,jefatura', 'bitacora'])->group(function () {
     Route::get('/cupos', [CupoController::class, 'index']);
     Route::post('/cupos', [CupoController::class, 'store']);
     Route::delete('/cupos/{id}', [CupoController::class, 'destroy']);
@@ -29,4 +29,4 @@ Route::middleware(['auth', 'rol:jefatura'])->group(function () {
 
 // Asistente público: el usuario se identifica con su DNI y el código de la cita (RF-11)
 Route::get('/asistente', fn () => view('asistente'))->name('asistente');
-Route::post('/asistente', [AsistenteController::class, 'responder'])->middleware('throttle:40,1');
+Route::post('/asistente', [AsistenteController::class, 'responder'])->middleware(['throttle:40,1', 'bitacora']);

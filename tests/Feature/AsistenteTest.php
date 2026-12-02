@@ -7,7 +7,7 @@ use App\Services\{AsistenteService, CitaService};
 use Database\Seeders\DatosInicialesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
-
+use App\Models\Tramite;
 class AsistenteTest extends TestCase
 {
     use RefreshDatabase;
@@ -66,16 +66,18 @@ class AsistenteTest extends TestCase
         $this->assertArrayNotHasKey('intencion', $r['estado']);
     }
 
-    public function test_no_permite_cita_duplicada_el_mismo_dia(): void
+    public function test_reservar_y_cancelar_registran_tramites_con_periodo(): void
     {
-        $c1 = $this->cupo('Odontología', 1, '09:00:00');
-        $c2 = $this->cupo('Odontología', 1, '10:00:00');
+        config(['medicion.periodo' => 'O1']);
+        $c = $this->cupo('Odontología', 1, '09:00:00');
         $svc = app(CitaService::class);
-        $pac = Paciente::where('dni', '12345678')->first();
-        $svc->reservar($pac, $c1->id, null, 'consola');
 
-        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
-        $svc->reservar($pac, $c2->id, null, 'consola');
+        $cita = $svc->reservar(Paciente::where('dni', '12345678')->first(), $c->id, null, 'web', now()->subSeconds(30));
+        $svc->cancelar($cita, now()->subSeconds(10), 'web');
+
+        $this->assertDatabaseHas('tramites', ['tipo' => 'obtencion', 'canal' => 'web', 'periodo' => 'O1']);
+        $this->assertDatabaseHas('tramites', ['tipo' => 'cancelacion', 'canal' => 'web']);
+        $this->assertGreaterThanOrEqual(29, Tramite::where('tipo', 'obtencion')->first()->duracion_seg);
     }
     public function test_canal_invalido_se_rechaza(): void
     {

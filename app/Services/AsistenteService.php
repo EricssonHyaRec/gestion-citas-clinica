@@ -204,7 +204,7 @@ class AsistenteService
             if (!$this->afirmativo($mensaje)) {
                 return $this->resp('Responda sí o no, por favor.', ['Sí', 'No'], $estado);
             }
-            $this->citas->cancelar($cita);
+            $this->citas->cancelar($cita, $this->inicio($estado), 'web', $userId);
             return $this->terminar($estado, "La cita {$cita->codigo} fue cancelada y el horario quedó liberado.");
         }
 
@@ -235,7 +235,7 @@ class AsistenteService
             return $this->resp('Responda sí o no, por favor.', ['Sí', 'No'], $estado);
         }
         try {
-            $this->citas->reprogramar($cita, $nuevo->id, $userId);
+            $this->citas->reprogramar($cita, $nuevo->id, $userId, $this->inicio($estado), 'web');
         } catch (HttpException $ex) {
             return $this->terminar($estado, $ex->getMessage() . '.');
         }

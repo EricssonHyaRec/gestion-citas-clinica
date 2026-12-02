@@ -3,7 +3,7 @@
 
 use App\Http\Controllers\Api\{AuthController, CatalogoController, CitaController};
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\AsistenteController;
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/registro', [AuthController::class, 'registro']);

@@ -541,6 +541,8 @@
                     Citas
                 </a>
 
+                <a href="/derivaciones" class="{{ request()->is('derivaciones*') ? 'on' : '' }}">Derivaciones</a>
+
                 @if($user->rol === 'jefatura')
                     <a href="/reportes"
                        class="{{ request()->is('reportes*') ? 'on' : '' }}"
@@ -631,6 +633,15 @@
                     </p>
 
                 </form>
+
+                <!-- Exportación a CSV del período seleccionado -->
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center">
+                    <span class="help" style="margin:0">Exportar a CSV:</span>
+                    @foreach(['citas' => 'Citas', 'tramites' => 'Trámites', 'mensajes' => 'Conversaciones', 'derivaciones' => 'Derivaciones'] as $t => $etq)
+                        <a class="btn" style="text-decoration:none"
+                           href="/reportes/exportar/{{ $t }}?desde={{ $desde }}&hasta={{ $hasta }}">{{ $etq }}</a>
+                    @endforeach
+                </div>
 
             </div>
         </section>
@@ -814,7 +825,7 @@
 
                     <article class="stat">
                         <span class="stat-label">
-                            Tiempo medio de respuesta (meta ≤ 200 ms)
+                            Tiempo medio de respuesta (meta ≤ {{ $metaMs }} ms)
                         </span>
                         <strong class="stat-value">
                             {{ $apiMs !== null ? $apiMs : '—' }}
@@ -826,7 +837,7 @@
 
                     <article class="stat">
                         <span class="stat-label">
-                            Respuestas ≤ 200 ms
+                            Respuestas ≤ {{ $metaMs }} ms
                         </span>
                         <strong class="stat-value">
                             {{ $apiRapidas !== null ? $apiRapidas . ' %' : '—' }}
@@ -835,6 +846,39 @@
 
                 </div>
 
+            </div>
+        </section>
+
+        <!-- Asistente: conversaciones y derivaciones -->
+        <section class="card" aria-labelledby="titulo-asistente">
+
+            <div class="card-h">
+                <h2 id="titulo-asistente">Asistente conversacional</h2>
+                <span class="pill">Conversaciones y derivaciones</span>
+            </div>
+
+            <div class="card-b">
+                <div class="api-stats">
+                    <article class="stat">
+                        <span class="stat-label">Conversaciones</span>
+                        <strong class="stat-value">{{ $convConversaciones }}</strong>
+                    </article>
+                    <article class="stat">
+                        <span class="stat-label">Mensajes recibidos</span>
+                        <strong class="stat-value">{{ $convMensajes }}</strong>
+                    </article>
+                    <article class="stat">
+                        <span class="stat-label">Respuesta media del asistente</span>
+                        <strong class="stat-value">
+                            {{ $convMs !== null ? $convMs : '—' }}
+                            @if($convMs !== null) <span class="stat-unit">ms</span> @endif
+                        </strong>
+                    </article>
+                    <article class="stat">
+                        <span class="stat-label">Derivaciones al personal (pendientes)</span>
+                        <strong class="stat-value">{{ $derivTotal }} <span class="stat-unit">({{ $derivPendientes }})</span></strong>
+                    </article>
+                </div>
             </div>
         </section>
 

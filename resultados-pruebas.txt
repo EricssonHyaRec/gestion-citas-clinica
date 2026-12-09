@@ -1,0 +1,17 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true
+
+   PASS  Tests\Feature\AsistenteTest
+  ✓ reserva en lenguaje natural pasa por el servicio                                                                       0.65s  
+  ✓ reprogramar libera el cupo anterior                                                                                    0.06s  
+  ✓ mensaje clinico no recibe orientacion                                                                                  0.04s  
+  ✓ reservar y cancelar registran tramites con periodo                                                                     0.05s  
+  ✓ canal invalido se rechaza                                                                                              0.05s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application redirects and login loads                                                                              0.09s  
+
+  Tests:    7 passed (21 assertions)
+  Duration: 1.58s
+

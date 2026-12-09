@@ -33,12 +33,24 @@ class CitaWebController extends Controller
             'cupo_id' => 'required|exists:cupos,id',
             'inicio_registro' => 'nullable|date',
             'canal' => 'required|in:presencial,telefonico',
+            'consentimiento' => 'nullable|boolean',
         ]);
 
         $paciente = Paciente::firstOrCreate(
             ['dni' => $d['dni']],
             ['nombres' => $d['nombres'], 'telefono' => $d['telefono'] ?? null]
         );
+
+        // RF-22: sin consentimiento registrado no se registra la cita
+        if (!$paciente->tieneConsentimiento()) {
+            if (!$request->boolean('consentimiento')) {
+                if ($paciente->wasRecentlyCreated) {
+                    $paciente->delete();
+                }
+                return back()->withErrors(['cita' => 'El paciente debe aceptar el tratamiento de sus datos personales (Ley N.° 29733).'])->withInput();
+            }
+            $paciente->registrarConsentimiento($d['canal']);
+        }
 
         try {
             $cita = $servicio->reservar(

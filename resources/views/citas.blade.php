@@ -106,6 +106,7 @@
         <nav class="nav" aria-label="Principal">
             <a href="/cupos" class="{{ request()->is('cupos*') ? 'on' : '' }}">Cupos</a>
             <a href="/citas" class="{{ request()->is('citas*') ? 'on' : '' }}" @if(request()->is('citas*')) aria-current="page" @endif>Citas</a>
+            <a href="/derivaciones" class="{{ request()->is('derivaciones*') ? 'on' : '' }}">Derivaciones</a>
             @if($user->rol === 'jefatura')
                 <a href="/reportes" class="{{ request()->is('reportes*') ? 'on' : '' }}">Reportes</a>
             @endif
@@ -189,6 +190,12 @@
                         <option value="presencial" @selected(old('canal', 'presencial') === 'presencial')>Presencial</option>
                         <option value="telefonico" @selected(old('canal') === 'telefonico')>Telefónico</option>
                     </select>
+                </div>
+                <div class="field span-2">
+                    <label for="consentimiento" style="display:flex;gap:8px;align-items:flex-start;font-weight:400">
+                        <input type="checkbox" id="consentimiento" name="consentimiento" value="1" @checked(old('consentimiento')) style="width:auto;height:auto;margin-top:3px">
+                        <span>El usuario acepta el tratamiento de sus datos personales para gestionar su cita (Ley N.° 29733). Obligatorio si es su primera cita.</span>
+                    </label>
                 </div>
             </div>
             <div class="actions">

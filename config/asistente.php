@@ -3,6 +3,7 @@
 
 
 return [
+    'consentimiento_version' => '1.0', // se cambia al modificar el texto del consentimiento
     'umbral' => 2, // puntaje mínimo para reconocer una intención
 
     // Pesos por raíz de palabra; "frases" son expresiones regulares sobre el texto normalizado (sin tildes).
@@ -35,6 +36,8 @@ return [
     'menu' => ['Solicitar una cita', 'Consultar mi cita', 'Cancelar una cita', 'Reprogramar una cita', 'Información', 'Hablar con el personal'],
 
     'mensajes' => [
+        'consentimiento' => 'Para registrar su cita necesito tratar sus datos personales (DNI, nombre y datos de la cita) solo para gestionar su atención, conforme a la Ley N.° 29733. ¿Acepta el tratamiento de sus datos?',
+        'consentimiento_rechazado' => 'Entendido. No se registró ningún dato. Si cambia de opinión puede volver a solicitar su cita, o acudir al módulo de admisión.',
         'saludo' => 'Hola, soy el asistente de citas del centro de salud. Puedo ayudarle a solicitar, consultar, cancelar o reprogramar una cita. ¿Qué desea hacer?',
         'despedida' => 'Con gusto. Hasta pronto.',
         'informacion' => 'Por ahora puedo ayudarle con sus citas. Para requisitos y horarios de atención, consulte en el módulo de admisión.',

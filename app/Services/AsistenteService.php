@@ -2,24 +2,50 @@
 
 namespace App\Services;
 
-use App\Models\{Cita, Cupo, Especialidad, Paciente};
+use App\Models\{Cita, Cupo, Derivacion, Especialidad, Mensaje, Paciente};
 use Carbon\Carbon;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class AsistenteService
 {
     private const CLAVES = ['intencion', 'paso', 'dni', 'codigo', 'especialidad_id', 'fecha',
-        'cita_id', 'cupo_id', 'opciones', 'inicio', 'fallos'];
+        'cita_id', 'cupo_id', 'opciones', 'inicio', 'fallos', 'nombre'];
     private const TRAMITES = ['solicitar', 'cancelar', 'reprogramar', 'consultar'];
+
+    /** Datos de la conversación en curso, para la bitácora (RM-02) y las derivaciones (RF-15). */
+    private ?string $intencionDetectada = null;
+    private ?string $motivoDerivacion = null;
 
     public function __construct(private IntentService $nlu, private CitaService $citas) {}
 
     /**
+     * Procesa un mensaje y registra la conversación (RM-02) y las derivaciones al personal (RF-15).
+     *
      * @return array{respuesta:string, opciones:array, estado:array}
-     * $origen ('texto' | 'boton') se usará para la bitácora de conversaciones (RM-02, parte posterior).
+     * $origen: 'texto' (escrito) | 'boton' (opción elegida) | 'auto' (saludo automático al abrir el chat)
      */
     public function procesar(array $estado, string $mensaje, string $origen = 'texto',
                              ?int $userId = null, ?Paciente $logueado = null): array
+    {
+        $recibido = now();
+        $inicio   = microtime(true);
+        $conv = (isset($estado['conversacion']) && preg_match('/^[a-f0-9]{16}$/', (string) $estado['conversacion']))
+            ? $estado['conversacion'] : bin2hex(random_bytes(8));
+        $pasoPrevio = isset($estado['paso']) && is_string($estado['paso']) ? mb_substr($estado['paso'], 0, 20) : null;
+
+        $this->intencionDetectada = null;
+        $this->motivoDerivacion   = null;
+
+        $res = $this->responder($estado, $mensaje, $userId, $logueado);
+        $res['estado']['conversacion'] = $conv;
+
+        $ms = (int) round((microtime(true) - $inicio) * 1000);
+        $this->registrarConversacion($conv, $origen, $pasoPrevio, $mensaje, $res['estado']['intencion'] ?? null, $recibido, $ms);
+
+        return $res;
+    }
+
+    private function responder(array $estado, string $mensaje, ?int $userId, ?Paciente $logueado): array
     {
         $estado = $this->sanear($estado);
         if ($logueado) {
@@ -29,6 +55,7 @@ class AsistenteService
         $cls   = $this->nlu->clasificar($mensaje);
         $e     = $this->nlu->entidades($mensaje);
         $aviso = '';
+        $this->intencionDetectada = $cls['intencion'];
 
         // RF-14: no se emiten diagnósticos ni indicaciones clínicas
         if ($cls['clinico']) {
@@ -58,11 +85,13 @@ class AsistenteService
                 default       => null,
             };
             if ($directa) {
+                if ($nueva === 'humano') { $this->motivoDerivacion = 'humano'; }
                 return $this->resp($directa[0], $directa[1], $estado);
             }
             if ($enCurso === null) {
                 $estado['fallos'] = ($estado['fallos'] ?? 0) + 1;
                 $clave = $estado['fallos'] >= 2 ? 'no_entiendo_2' : 'no_entiendo';
+                if ($estado['fallos'] === 2) { $this->motivoDerivacion = 'no_entiendo'; }
                 return $this->resp(config("asistente.mensajes.$clave"), $this->menu(), $estado);
             }
         }
@@ -97,14 +126,29 @@ class AsistenteService
             return $this->resp($aviso . 'Para solicitar su cita, indíqueme su DNI (8 dígitos).', [], $estado);
         }
         $paciente = Paciente::where('dni', $estado['dni'])->first();
-        if (!$paciente) {
+        if (!$paciente && empty($estado['nombre'])) {
             $nombre = $this->nombre($mensaje, $estado['paso'] ?? null);
             if (!$nombre) {
                 $estado['paso'] = 'nombre';
                 return $this->resp('No tengo registrado ese DNI. ¿Cuál es su nombre completo?', [], $estado);
             }
-            // RF-22: aquí se solicitará el consentimiento (parte posterior)
-            $paciente = Paciente::create(['dni' => $estado['dni'], 'nombres' => $nombre]);
+            $estado['nombre'] = $nombre;
+        }
+
+        // RF-22: no se guarda ningún dato personal sin consentimiento previo (Ley N.° 29733)
+        if (!$paciente || !$paciente->tieneConsentimiento()) {
+            if (($estado['paso'] ?? null) !== 'consentimiento') {
+                $estado['paso'] = 'consentimiento';
+                return $this->resp(config('asistente.mensajes.consentimiento'), ['Sí, acepto', 'No acepto'], $estado);
+            }
+            if ($this->negativo($mensaje)) {
+                return $this->terminar(array_diff_key($estado, ['nombre' => 1]), config('asistente.mensajes.consentimiento_rechazado'));
+            }
+            if (!$this->afirmativo($mensaje)) {
+                return $this->resp('Responda sí o no, por favor. ' . config('asistente.mensajes.consentimiento'), ['Sí, acepto', 'No acepto'], $estado);
+            }
+            $paciente ??= Paciente::create(['dni' => $estado['dni'], 'nombres' => $estado['nombre']]);
+            $paciente->registrarConsentimiento('web');
         }
 
         // 2. Servicio
@@ -268,6 +312,56 @@ class AsistenteService
             return $this->terminar($estado, 'No encuentro una cita con ese código y ese DNI.');
         }
         return $this->terminar($estado, "La cita {$cita->codigo} está {$cita->estado}: " . $this->descripcion($cita));
+    }
+
+    // ------------------------------------------------------ bitácora (RM-02)
+
+    /** Guarda el mensaje (sin datos de identificación) y, si corresponde, la derivación al personal. */
+    private function registrarConversacion(string $conv, string $origen, ?string $pasoPrevio, string $mensaje,
+                                           ?string $intencionActiva, Carbon $recibido, int $ms): void
+    {
+        try {
+            $periodo = config('medicion.periodo');
+            $fin = now();
+
+            Mensaje::create([
+                'conversacion' => $conv,
+                'origen' => in_array($origen, ['texto', 'boton', 'auto'], true) ? $origen : 'texto',
+                'paso_previo' => $pasoPrevio,
+                'mensaje' => $this->anonimizar($mensaje, $pasoPrevio),
+                'intencion_identificada' => $this->intencionDetectada,
+                'intencion_activa' => $intencionActiva,
+                'recibido_at' => $recibido,
+                'respondido_at' => $fin,
+                'respuesta_ms' => $ms,
+                'periodo' => $periodo,
+            ]);
+
+            if ($this->motivoDerivacion) {
+                Derivacion::create([
+                    'conversacion' => $conv,
+                    'motivo' => $this->motivoDerivacion,
+                    'solicitada_at' => $recibido,
+                    'periodo' => $periodo,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            report($e); // la bitácora nunca debe romper la conversación
+        }
+    }
+
+    /** Quita DNI, códigos de cita, correos, teléfonos y nombres antes de guardar el mensaje. */
+    private function anonimizar(string $mensaje, ?string $pasoPrevio): string
+    {
+        if ($pasoPrevio === 'nombre') {
+            return '[NOMBRE]';
+        }
+        $m = preg_replace('/CIT-[A-Z0-9]{8}/i', '[CODIGO]', $mensaje);
+        $m = preg_replace('/[\w.+-]+@[\w-]+\.[\w.-]+/u', '[CORREO]', $m);
+        $m = preg_replace('/\b\d{9,}\b/', '[TELEFONO]', $m);
+        $m = preg_replace('/\b\d{8}\b/', '[DNI]', $m);
+
+        return mb_substr($m, 0, 500);
     }
 
     // -------------------------------------------------------------- ayudas

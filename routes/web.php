@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Web\{LoginController, CupoController, CitaWebController, ReporteController};
+use App\Http\Controllers\Web\{LoginController, CupoController, CitaWebController, ReporteController, ExportController, DerivacionController};
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AsistenteController;
 use App\Http\Controllers\Api\CitaController;
@@ -21,10 +21,15 @@ Route::middleware(['auth', 'rol:admision,jefatura', 'bitacora'])->group(function
     Route::post('/citas', [CitaWebController::class, 'store']);
     Route::post('/citas/{id}/estado', [CitaWebController::class, 'estado']);
     Route::post('/citas/{id}/reprogramar', [CitaController::class, 'reprogramar']);
+
+    Route::get('/derivaciones', [DerivacionController::class, 'index']);
+    Route::post('/derivaciones/{id}/iniciar', [DerivacionController::class, 'iniciar']);
+    Route::post('/derivaciones/{id}/finalizar', [DerivacionController::class, 'finalizar']);
 });
 
 Route::middleware(['auth', 'rol:jefatura'])->group(function () {
     Route::get('/reportes', [ReporteController::class, 'index']);
+    Route::get('/reportes/exportar/{tipo}', ExportController::class)->where('tipo', 'citas|tramites|mensajes|derivaciones');
 });
 
 // Asistente público: el usuario se identifica con su DNI y el código de la cita (RF-11)

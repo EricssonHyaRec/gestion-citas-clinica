@@ -40,7 +40,7 @@ class AsistenteTest extends TestCase
         $r = $a->procesar($r['estado'], 'sí', 'texto');
 
         $this->assertStringContainsString('CIT-', $r['respuesta']);
-        $this->assertDatabaseHas('citas', ['canal' => 'asistente', 'estado' => 'programada']);
+        $this->assertDatabaseHas('citas', ['canal' => 'web', 'estado' => 'programada']);
         $this->assertSame('ocupado', $c->fresh()->estado);
     }
 
@@ -49,7 +49,7 @@ class AsistenteTest extends TestCase
         $c1 = $this->cupo('Odontología', 1, '09:00:00');
         $c2 = $this->cupo('Odontología', 2, '10:00:00');
         $svc = app(CitaService::class);
-        $cita = $svc->reservar(Paciente::where('dni', '12345678')->first(), $c1->id, null, 'consola');
+        $cita = $svc->reservar(Paciente::where('dni', '12345678')->first(), $c1->id, null, 'presencial');
 
         $svc->reprogramar($cita, $c2->id);
 
@@ -83,6 +83,6 @@ class AsistenteTest extends TestCase
     {
         $c = $this->cupo('Odontología', 1, '09:00:00');
         $this->expectException(\InvalidArgumentException::class);
-        app(CitaService::class)->reservar(Paciente::where('dni', '12345678')->first(), $c->id, null, 'consola');
+        app(CitaService::class)->reservar(Paciente::where('dni', '12345678')->first(), $c->id, null, 'canal_inexistente');
     }
 }

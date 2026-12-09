@@ -96,6 +96,7 @@
         <nav class="nav" aria-label="Principal">
             <a href="/cupos" class="{{ request()->is('cupos*') ? 'on' : '' }}" @if(request()->is('cupos*')) aria-current="page" @endif>Cupos</a>
             <a href="/citas" class="{{ request()->is('citas*') ? 'on' : '' }}">Citas</a>
+            <a href="/derivaciones" class="{{ request()->is('derivaciones*') ? 'on' : '' }}">Derivaciones</a>
             @if($user->rol === 'jefatura')
                 <a href="/reportes" class="{{ request()->is('reportes*') ? 'on' : '' }}">Reportes</a>
             @endif

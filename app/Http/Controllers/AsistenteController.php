@@ -11,7 +11,7 @@ class AsistenteController extends Controller
     {
         $d = $r->validate([
             'mensaje'   => 'required|string|max:500',
-            'origen'    => 'nullable|in:texto,boton',
+            'origen'    => 'nullable|in:texto,boton,auto',
             'estado'    => 'nullable|array',
             'reiniciar' => 'nullable|boolean',
         ]);

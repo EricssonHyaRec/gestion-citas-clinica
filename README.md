@@ -1,6 +1,6 @@
 # 🏥 Sistema de Gestión de Citas Clínicas
 
-**Prototipo V2 | Proyecto de investigación**
+**Prototipo V3 | Proyecto de investigación**
 
 Sistema web desarrollado con Laravel para la gestión y administración de citas en un establecimiento de salud. El proyecto se encuentra en una etapa de desarrollo incremental y constituye la base tecnológica para una futura solución que incorporará un asistente conversacional inteligente.
 
@@ -14,100 +14,63 @@ Sistema web desarrollado con Laravel para la gestión y administración de citas
 
 El **Sistema de Gestión de Citas Clínicas** es una aplicación web orientada a facilitar la administración de cupos y citas mediante una plataforma centralizada.
 
-Actualmente, el proyecto se encuentra en su **versión 2 (V2)**, que incorpora funcionalidades para la gestión de cupos, registro y administración de citas, autenticación de usuarios y control de acceso según roles.
+Actualmente incorpora gestión de cupos y citas, autenticación y roles, un **asistente conversacional**, medición de tiempos y exportación de registros.
 
 El desarrollo forma parte de un proyecto de investigación en Ingeniería de Sistemas e Informática, cuyo propósito es evolucionar el prototipo hacia un sistema web con asistente conversacional inteligente, capaz de facilitar las operaciones administrativas relacionadas con la gestión de citas.
 
 La solución futura estará orientada a permitir que los usuarios interactúen mediante lenguaje natural para solicitar, consultar, confirmar, cancelar y reprogramar citas, manteniendo la administración centralizada de la información.
 
-> **Importante:** Esta versión corresponde a un prototipo en evolución. Las funcionalidades planteadas en la investigación representan objetivos de desarrollo y no deben considerarse implementadas hasta que se incorporen y verifiquen en el sistema.
+> **Importante:** Esta versión es un prototipo en evolución. Lo listado en «Funcionalidades implementadas» está en el código; lo de «Pendiente» aún no.
 
 ## 🎯 Propósito del proyecto
 
 Desarrollar progresivamente una solución web que contribuya a mejorar la gestión de citas en establecimientos de salud, facilitando las operaciones administrativas, optimizando los tiempos de atención y mejorando la calidad del registro de citas.
 
-## 🚀 Funcionalidades actuales (V2)
+## 🚀 Funcionalidades implementadas
 
-La versión actual contempla los siguientes módulos:
-
-### 1. Autenticación y acceso
-- Inicio de sesión de usuarios.
-- Cierre de sesión.
-- Protección de rutas mediante autenticación.
-- Control de acceso según roles.
-
-### 2. Gestión de cupos
-- Consulta de cupos registrados.
-- Registro de nuevos cupos.
-- Eliminación de cupos.
-- Administración de la disponibilidad de atención.
-
-### 3. Gestión de citas
-- Consulta de citas registradas.
-- Registro de nuevas citas.
-- Actualización del estado de las citas.
-- Administración de las operaciones relacionadas con las citas.
-
-### 4. Gestión por roles
-El sistema contempla dos perfiles principales:
+### 1. Autenticación y roles
+- Inicio y cierre de sesión (web) y API con tokens (Laravel Sanctum).
+- Control de acceso por rol:
 
 | Rol | Descripción |
 |---|---|
-| Admisión | Acceso a las operaciones de gestión de cupos y citas. |
-| Jefatura | Acceso a la gestión de cupos, citas y módulo de reportes. |
+| Admisión | Gestión de cupos, citas y derivaciones del asistente. |
+| Jefatura | Todo lo de admisión, más reportes y exportación a CSV. |
+| Paciente | Usa la API / aplicación y el asistente con su cuenta. |
 
-### 5. Reportes
-- Módulo de consulta de reportes.
-- Acceso restringido al rol de jefatura.
+### 2. Gestión de cupos y citas
+- Registro y eliminación de cupos por profesional, fecha e intervalo.
+- Registro de citas en ventanilla (canales `presencial` y `telefonico`), confirmación, cancelación y reprogramación.
+- Validación de duplicados (mismo paciente, servicio y día) y de cupos ya ocupados.
+- Canales válidos de una cita: `presencial`, `telefonico` y `web` (el asistente y la API registran `web`).
 
-### 6. Módulo de asistente
-El prototipo cuenta con un módulo de asistente en desarrollo. Su alcance y capacidades se ampliarán progresivamente hasta alcanzar los requerimientos del asistente conversacional inteligente planteado en la investigación.
+### 3. Asistente conversacional (`/asistente`)
+- Lenguaje natural para solicitar, consultar, cancelar y reprogramar citas.
+- No ofrece orientación clínica (RF-14): responde que solo gestiona citas.
+- **Consentimiento (RF-22):** antes de guardar datos personales de un paciente nuevo pide su aceptación (Ley N.° 29733) y deja constancia en `consentimientos`. Si no acepta, no se guarda nada. La API de registro (`POST /api/registro`) exige `consentimiento: true` y el formulario de ventanilla tiene la casilla correspondiente.
+- **Registro de conversaciones (RM-02):** cada mensaje se guarda en `mensajes` con intención, paso, tiempo de respuesta y periodo. DNI, códigos de cita, correos, teléfonos y nombres se reemplazan antes de guardar.
+- **Derivaciones al personal (RF-15):** cuando el usuario pide hablar con una persona o el asistente no entiende dos veces seguidas, se crea una derivación. El personal la atiende en `/derivaciones` y queda registrado el tiempo de atención.
+
+### 4. Reportes y exportación (solo jefatura)
+- `/reportes`: citas por estado y canal, reprogramaciones, tiempo de registro, indicadores de la API (meta de respuesta ≤ 200 ms), conversaciones y derivaciones. Se calculan con consultas agregadas en la base de datos.
+- Exportación a CSV del período filtrado: `/reportes/exportar/{citas|tramites|mensajes|derivaciones}`. Los CSV no incluyen DNI ni nombres.
+
+### 5. Medición de la investigación
+- Etiqueta de periodo con la variable `PERIODO_MEDICION` (`O1` = medición previa, `O2` = posterior).
+- Tablas `tramites`, `mensajes`, `derivaciones`, `consentimientos` y `bitacora`.
+- La bitácora de la API se guarda después de enviar la respuesta, para no sumar tiempo a lo que mide.
 
 ---
 
-## 🔮 Evolución prevista del sistema
+## 🔮 Pendiente / en evolución
 
-El proyecto evolucionará tomando como referencia la investigación titulada:
+- Evaluar con usuarios reales el vocabulario del asistente (`config/asistente.php`).
+- Pantalla de gestión de pacientes y revocación del consentimiento.
+- Mejoras de rendimiento adicionales según las mediciones en producción.
 
-**Influencia de un sistema web con asistente conversacional inteligente en la gestión de citas de usuarios de un centro de salud en Huánuco, 2027.**
+**Delimitación del asistente:** sus funciones están restringidas a procesos administrativos de gestión de citas. No proporciona diagnósticos médicos ni indicaciones clínicas.
 
-La evolución contempla incorporar y fortalecer las siguientes funcionalidades:
-
-### 1. Asistente conversacional inteligente
-- Interacción con los usuarios mediante lenguaje natural.
-- Identificación de intenciones y procesamiento de solicitudes.
-- Respuestas a consultas administrativas.
-- Atención automatizada durante las 24 horas.
-- Derivación al personal cuando la solicitud no pueda resolverse.
-
-### 2. Automatización de la gestión de citas
-- Solicitud de citas mediante el asistente.
-- Consulta de disponibilidad de cupos.
-- Confirmación de citas.
-- Cancelación de citas.
-- Reprogramación de citas.
-- Actualización automática de los registros correspondientes.
-
-### 3. Validación y calidad de los registros
-- Validación de los datos ingresados.
-- Prevención de citas duplicadas.
-- Control de cruces de agenda.
-- Asignación únicamente de cupos disponibles.
-- Seguimiento de los estados de las citas.
-
-### 4. Reportes y seguimiento
-- Reportes de citas registradas.
-- Seguimiento de las operaciones realizadas.
-- Registro de conversaciones del asistente.
-- Información para evaluar el funcionamiento del sistema.
-
-### 5. Seguridad y protección de datos
-- Restricción de acceso según los permisos de cada usuario.
-- Protección de la información personal.
-- Tratamiento de los datos mínimos necesarios.
-- Cumplimiento de las disposiciones aplicables de protección de datos personales.
-
-**Delimitación del asistente:** sus funciones estarán restringidas a procesos administrativos de gestión de citas. No proporcionará diagnósticos médicos ni indicaciones clínicas.
+> Investigación asociada: *Influencia de un sistema web con asistente conversacional inteligente en la gestión de citas de usuarios de un centro de salud en Huánuco, 2027.*
 
 ---
 
@@ -123,7 +86,10 @@ La evolución contempla incorporar y fortalecer las siguientes funcionalidades:
 | JavaScript | Interactividad del frontend. |
 | Tailwind CSS 4 | Framework de estilos. |
 | Vite | Herramienta de compilación frontend. |
-| SQLite | Motor de base de datos de configuración inicial. |
+| PostgreSQL (Supabase) | Base de datos en producción. |
+| SQLite | Base de datos en memoria para las pruebas y para desarrollo local simple. |
+| Laravel Sanctum | Autenticación por tokens de la API. |
+| Docker + FrankenPHP | Contenedor usado para el despliegue en Vercel. |
 | PHPUnit | Framework de pruebas. |
 | Composer | Gestión de dependencias PHP. |
 | npm | Gestión de dependencias frontend. |
@@ -141,8 +107,10 @@ gestion-citas-clinica/
 │
 ├── app/
 │   ├── Http/
-│   │   └── Controllers/
-│   └── Models/
+│   │   ├── Controllers/      (Web, Api y AsistenteController)
+│   │   └── Middleware/       (VerificarRol, RegistrarBitacora)
+│   ├── Models/
+│   └── Services/             (CitaService, AsistenteService, IntentService)
 │
 ├── bootstrap/
 ├── config/
@@ -158,11 +126,13 @@ gestion-citas-clinica/
 │   └── js/
 │
 ├── routes/
-│   └── web.php
+│   ├── web.php
+│   └── api.php
 │
 ├── storage/
 ├── tests/
 │
+├── Dockerfile / Caddyfile / vercel.json
 ├── .env.example
 ├── artisan
 ├── composer.json
@@ -237,26 +207,32 @@ php artisan key:generate
 
 ### 6. Configurar la base de datos
 
-Revisar las variables de conexión del archivo `.env` y verificar que la base de datos esté disponible.
-
-Para la configuración SQLite:
+**Local con SQLite (simple):**
 
 ```env
 DB_CONNECTION=sqlite
 ```
 
-Crear el archivo de base de datos si todavía no existe:
+Crear el archivo `database/database.sqlite` si no existe.
 
-```text
-database/database.sqlite
+**PostgreSQL / Supabase (producción):**
+
+```env
+DB_CONNECTION=pgsql
+DB_URL="postgresql://USUARIO:CONTRASEÑA@HOST:5432/postgres"
+DB_SSLMODE=require
 ```
+
+> Con Supabase use el *pooler* (`...pooler.supabase.com`); el host directo solo responde por IPv6.
 
 ### 7. Ejecutar migraciones y datos iniciales
 
 ```bash
 php artisan migrate
-php artisan db:seed
+php artisan db:seed --class=DatosInicialesSeeder
 ```
+
+El seeder crea usuarios de prueba (`admision@citas.test`, `jefatura@citas.test`, `paciente@citas.test`, contraseña `12345678`), servicios, profesionales y cupos. **Cambie esas contraseñas o elimine esos usuarios antes de usar el sistema con datos reales.**
 
 ### 8. Compilar los recursos frontend
 
@@ -284,6 +260,21 @@ Acceder desde el navegador:
 http://127.0.0.1:8000
 ```
 
+## ☁️ Despliegue en Vercel
+
+El repositorio incluye `Dockerfile`, `Caddyfile` y `vercel.json` (runtime `container`). Variables de entorno necesarias en Vercel:
+
+| Variable | Valor |
+|---|---|
+| `APP_KEY` | resultado de `php artisan key:generate --show` (con el prefijo `base64:`) |
+| `APP_ENV` / `APP_DEBUG` | `production` / `false` |
+| `LOG_CHANNEL` | `stderr` |
+| `SESSION_DRIVER` / `CACHE_STORE` / `QUEUE_CONNECTION` | `cookie` / `array` / `sync` |
+| `DB_CONNECTION`, `DB_URL`, `DB_SSLMODE` | `pgsql`, URL del pooler de Supabase, `require` |
+| `PERIODO_MEDICION` | `O1` u `O2` |
+
+Las migraciones y el seeder se ejecutan una vez desde la computadora local apuntando a la base de Supabase. Para reducir la latencia, configure la región de las funciones de Vercel cerca de la región de la base de datos.
+
 ## 🧪 Pruebas
 
 Para ejecutar las pruebas automatizadas:
@@ -298,6 +289,8 @@ También se puede utilizar:
 composer test
 ```
 
+Las pruebas usan SQLite en memoria (definido en `phpunit.xml`, con una `APP_KEY` solo para pruebas), por lo que no tocan la base de datos real. Cubren el flujo del asistente, los trámites y periodos, el consentimiento, el registro de conversaciones, las derivaciones, los reportes y la exportación a CSV.
+
 ---
 
 ## 📂 Repositorio
@@ -308,7 +301,7 @@ Código fuente del proyecto:
 
 ## 📈 Estado del proyecto
 
-**Versión actual: V2 – Prototipo en desarrollo.**
+**Versión actual: V3 – Prototipo con asistente conversacional, medición y despliegue en la nube.**
 
 El sistema continuará evolucionando mediante nuevas versiones, incorporando progresivamente las funcionalidades establecidas en los requerimientos de la investigación.
 
@@ -324,4 +317,4 @@ Proyecto desarrollado en el marco de la formación académica de Ingeniería de 
 
 ---
 
-**Nota:** Este README describe el estado actual del prototipo y su evolución prevista. La documentación se actualizará conforme se implementen y validen nuevas funcionalidades.
+**Nota:** Este README describe el estado actual del código. Los manuales PDF de la carpeta `docs/` pueden ser anteriores a estos cambios y deben revisarse por separado.

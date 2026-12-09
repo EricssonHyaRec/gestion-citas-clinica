@@ -26,7 +26,8 @@ class DatosInicialesSeeder extends Seeder
         $p2 = Profesional::create(['nombres'=>'Dra. Ana Rojas','especialidad_id'=>$odo->id]);
 
         // Paciente ligado al usuario de prueba
-        Paciente::create(['dni'=>'12345678','nombres'=>'Paciente Prueba','telefono'=>'999999999','user_id'=>$userPac->id]);
+        $pac = Paciente::create(['dni'=>'12345678','nombres'=>'Paciente Prueba','telefono'=>'999999999','user_id'=>$userPac->id]);
+        $pac->registrarConsentimiento('web'); // RF-22: el paciente de prueba ya aceptó el tratamiento de datos
 
         // Cupos de mañana, cada 30 min de 8:00 a 10:00
         $fecha = now()->addDay()->toDateString();

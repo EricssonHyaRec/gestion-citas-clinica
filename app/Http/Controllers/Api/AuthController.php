@@ -40,6 +40,7 @@ class AuthController extends Controller
             'telefono' => 'nullable|string|max:15',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
+            'consentimiento' => 'accepted', // RF-22: el usuario debe aceptar el tratamiento de sus datos
         ]);
 
         $paciente = Paciente::where('dni', $d['dni'])->first();
@@ -70,6 +71,9 @@ class AuthController extends Controller
                     'user_id' => $user->id,
                 ]);
             }
+
+            $paciente = $paciente ?? Paciente::where('user_id', $user->id)->first();
+            $paciente->registrarConsentimiento('web');
 
             return $user;
         });

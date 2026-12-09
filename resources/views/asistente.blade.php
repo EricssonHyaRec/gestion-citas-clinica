@@ -964,12 +964,12 @@
 
             chat.innerHTML = '';
 
-            enviar('hola', 'boton', false, true);
+            enviar('hola', 'auto', false, true);
 
         });
 
         // INICIAR CONVERSACIÓN AUTOMÁTICAMENTE
-        enviar('hola', 'boton', false, true);
+        enviar('hola', 'auto', false, true);
 
     </script>
 

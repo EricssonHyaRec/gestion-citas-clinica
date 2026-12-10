@@ -19,7 +19,22 @@ return [
         'consultar' => ['stems' => ['consultar' => 3, 'consulto' => 3, 'tengo' => 2, 'cuando' => 2, 'estado' => 2, 'revis' => 2, 'mis' => 1, 'cita' => 1]],
         'informacion' => ['stems' => ['requisit' => 3, 'horari' => 3, 'atiend' => 3, 'direcci' => 3, 'ubic' => 3, 'document' => 2,
             'costo' => 2, 'precio' => 2, 'cuanto' => 2, 'informac' => 3], 'frases' => ['/\bque necesito\b/']],
-        'humano' => ['stems' => ['personal' => 3, 'persona' => 2, 'operador' => 3, 'asesor' => 3, 'recepci' => 3, 'admision' => 3, 'humano' => 3, 'hablar' => 1]],
+        'humano' => [
+    'stems' => [
+        'personal' => 3,
+        'operador' => 3,
+        'asesor' => 3,
+        'recepci' => 3,
+        'admision' => 3,
+        'humano' => 3,
+        'hablar' => 1
+    ],
+    'frases' => [
+        '/\bhablar con (una )?persona\b/',
+        '/\bquiero una persona\b/',
+        '/\bcomunicarme con (una )?persona\b/'
+    ]
+],
         'saludo' => ['stems' => ['hola' => 3, 'buenas' => 3, 'buenos' => 3, 'menu' => 3, 'ayuda' => 2, 'inicio' => 2, 'opciones' => 2]],
         'despedida' => ['stems' => ['gracias' => 3, 'adios' => 3, 'chau' => 3], 'frases' => ['/\bhasta luego\b/']],
     ],

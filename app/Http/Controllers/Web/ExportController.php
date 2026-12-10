@@ -74,10 +74,10 @@ class ExportController extends Controller
     {
         $filas = Mensaje::whereBetween('recibido_at', [$ini, $fin])->orderBy('id')->lazy()
             ->map(fn ($m) => [$m->id, $m->conversacion, $m->origen, $m->paso_previo, $m->mensaje, $m->intencion_identificada,
-                $m->intencion_activa, $m->recibido_at, $m->respondido_at, $m->respuesta_ms, $m->periodo]);
+                $m->intencion_activa, $m->recibido_at, $m->respondido_at, $m->respuesta_ms, $m->periodo, $m->asistido_ia ? 1 : 0]);
 
         return [['id', 'conversacion', 'origen', 'paso_previo', 'mensaje', 'intencion_identificada', 'intencion_activa',
-            'recibido', 'respondido', 'respuesta_ms', 'periodo'], $filas];
+            'recibido', 'respondido', 'respuesta_ms', 'periodo', 'asistido_ia'], $filas];
     }
 
     private function derivaciones(string $ini, string $fin): array

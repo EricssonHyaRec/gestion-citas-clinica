@@ -15,8 +15,9 @@ class AsistenteService
     /** Datos de la conversación en curso, para la bitácora (RM-02) y las derivaciones (RF-15). */
     private ?string $intencionDetectada = null;
     private ?string $motivoDerivacion = null;
+    private bool $usoIA = false;
 
-    public function __construct(private IntentService $nlu, private CitaService $citas) {}
+    public function __construct(private IntentService $nlu, private CitaService $citas, private GeminiService $gemini) {}
 
     /**
      * Procesa un mensaje y registra la conversación (RM-02) y las derivaciones al personal (RF-15).
@@ -35,6 +36,7 @@ class AsistenteService
 
         $this->intencionDetectada = null;
         $this->motivoDerivacion   = null;
+        $this->usoIA              = false;
 
         $res = $this->responder($estado, $mensaje, $userId, $logueado);
         $res['estado']['conversacion'] = $conv;
@@ -74,6 +76,35 @@ class AsistenteService
         if ($esTramite && $nueva !== $enCurso && ($enCurso === null || $cls['score'] >= 4)) {
             $estado  = $this->iniciar($estado, $nueva);
             $enCurso = $nueva;
+        }
+
+        // Si las reglas no entienden (o es una pregunta informativa), Gemini interpreta el mensaje.
+        // Recibe el texto ya anonimizado y SOLO clasifica o redacta una respuesta informativa.
+        if (!$esTramite && $enCurso === null && in_array($nueva, ['desconocida', 'informacion'], true)) {
+            $ia = $this->gemini->interpretar($this->anonimizar($mensaje, null));
+            if ($ia) {
+                $this->usoIA = true;
+                $this->intencionDetectada = $ia['intencion'];
+
+                if (in_array($ia['intencion'], self::TRAMITES, true)) {
+                    $estado = $this->iniciar($estado, $ia['intencion']);
+                    return $this->continuar($estado, $mensaje, $e, $aviso, $userId, $logueado);
+                }
+                if ($ia['intencion'] === 'humano') {
+                    $this->motivoDerivacion = 'humano';
+                    return $this->resp(config('asistente.mensajes.humano'), $this->menu(), $estado);
+                }
+                // RF-14: si la respuesta redactada contiene algo clínico, se descarta
+                if ($ia['respuesta'] && !$this->nlu->clasificar($ia['respuesta'])['clinico']) {
+                    return $this->resp($aviso . $ia['respuesta'], $this->menu(), $estado);
+                }
+                if ($ia['intencion'] === 'saludo') {
+                    return $this->resp(config('asistente.mensajes.saludo'), $this->menu(), $estado);
+                }
+                if ($ia['intencion'] === 'despedida') {
+                    return $this->resp(config('asistente.mensajes.despedida'), [], $estado);
+                }
+            }
         }
 
         if (!$esTramite) {
@@ -139,13 +170,13 @@ class AsistenteService
         if (!$paciente || !$paciente->tieneConsentimiento()) {
             if (($estado['paso'] ?? null) !== 'consentimiento') {
                 $estado['paso'] = 'consentimiento';
-                return $this->resp(config('asistente.mensajes.consentimiento'), ['Sí, acepto', 'No acepto'], $estado);
+                return $this->resp($this->textoConsentimiento(), ['Sí, acepto', 'No acepto'], $estado);
             }
             if ($this->negativo($mensaje)) {
                 return $this->terminar(array_diff_key($estado, ['nombre' => 1]), config('asistente.mensajes.consentimiento_rechazado'));
             }
             if (!$this->afirmativo($mensaje)) {
-                return $this->resp('Responda sí o no, por favor. ' . config('asistente.mensajes.consentimiento'), ['Sí, acepto', 'No acepto'], $estado);
+                return $this->resp('Responda sí o no, por favor. ' . $this->textoConsentimiento(), ['Sí, acepto', 'No acepto'], $estado);
             }
             $paciente ??= Paciente::create(['dni' => $estado['dni'], 'nombres' => $estado['nombre']]);
             $paciente->registrarConsentimiento('web');
@@ -314,6 +345,12 @@ class AsistenteService
         return $this->terminar($estado, "La cita {$cita->codigo} está {$cita->estado}: " . $this->descripcion($cita));
     }
 
+    private function textoConsentimiento(): string
+    {
+        return config('asistente.mensajes.consentimiento')
+            . ($this->gemini->activo() ? ' ' . config('asistente.mensajes.aviso_ia') : '');
+    }
+
     // ------------------------------------------------------ bitácora (RM-02)
 
     /** Guarda el mensaje (sin datos de identificación) y, si corresponde, la derivación al personal. */
@@ -335,6 +372,7 @@ class AsistenteService
                 'respondido_at' => $fin,
                 'respuesta_ms' => $ms,
                 'periodo' => $periodo,
+                'asistido_ia' => $this->usoIA,
             ]);
 
             if ($this->motivoDerivacion) {

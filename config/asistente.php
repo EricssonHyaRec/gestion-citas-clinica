@@ -3,7 +3,9 @@
 
 
 return [
-    'consentimiento_version' => '1.0', // se cambia al modificar el texto del consentimiento
+    'ia_activa' => env('ASISTENTE_IA', true), // apagar con ASISTENTE_IA=false
+    'contexto_centro' => env('CONTEXTO_CENTRO', 'Atención por citas en el módulo de admisión. Servicios: Medicina General y Odontología. (EDITE este texto con los horarios, requisitos y dirección reales del centro.)'),
+    'consentimiento_version' => '1.1', // se cambia al modificar el texto del consentimiento
     'umbral' => 2, // puntaje mínimo para reconocer una intención
 
     // Pesos por raíz de palabra; "frases" son expresiones regulares sobre el texto normalizado (sin tildes).
@@ -37,6 +39,7 @@ return [
 
     'mensajes' => [
         'consentimiento' => 'Para registrar su cita necesito tratar sus datos personales (DNI, nombre y datos de la cita) solo para gestionar su atención, conforme a la Ley N.° 29733. ¿Acepta el tratamiento de sus datos?',
+        'aviso_ia' => 'Algunos mensajes se procesan con un servicio de inteligencia artificial de Google, sin su DNI ni su nombre.',
         'consentimiento_rechazado' => 'Entendido. No se registró ningún dato. Si cambia de opinión puede volver a solicitar su cita, o acudir al módulo de admisión.',
         'saludo' => 'Hola, soy el asistente de citas del centro de salud. Puedo ayudarle a solicitar, consultar, cancelar o reprogramar una cita. ¿Qué desea hacer?',
         'despedida' => 'Con gusto. Hasta pronto.',

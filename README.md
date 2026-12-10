@@ -51,6 +51,8 @@ Desarrollar progresivamente una solución web que contribuya a mejorar la gesti�
 - **Registro de conversaciones (RM-02):** cada mensaje se guarda en `mensajes` con intención, paso, tiempo de respuesta y periodo. DNI, códigos de cita, correos, teléfonos y nombres se reemplazan antes de guardar.
 - **Derivaciones al personal (RF-15):** cuando el usuario pide hablar con una persona o el asistente no entiende dos veces seguidas, se crea una derivación. El personal la atiende en `/derivaciones` y queda registrado el tiempo de atención.
 
+- **Inteligencia artificial (Google Gemini, opcional):** cuando las reglas no entienden un mensaje o es una pregunta administrativa, el mensaje se envía a Gemini (`app/Services/GeminiService.php`), **ya sin DNI, códigos, correos, teléfonos ni nombres**. Gemini solo clasifica la intención o redacta una respuesta informativa breve basada en `CONTEXTO_CENTRO`; reservar, cancelar y reprogramar siguen en `CitaService`. Si la respuesta contiene algo clínico se descarta, y si no hay clave, falla o tarda más de 8 s, se usa el asistente por reglas. Los mensajes interpretados con IA se marcan en `mensajes.asistido_ia`.
+
 ### 4. Reportes y exportación (solo jefatura)
 - `/reportes`: citas por estado y canal, reprogramaciones, tiempo de registro, indicadores de la API (meta de respuesta ≤ 200 ms), conversaciones y derivaciones. Se calculan con consultas agregadas en la base de datos.
 - Exportación a CSV del período filtrado: `/reportes/exportar/{citas|tramites|mensajes|derivaciones}`. Los CSV no incluyen DNI ni nombres.
@@ -272,6 +274,10 @@ El repositorio incluye `Dockerfile`, `Caddyfile` y `vercel.json` (runtime `conta
 | `SESSION_DRIVER` / `CACHE_STORE` / `QUEUE_CONNECTION` | `cookie` / `array` / `sync` |
 | `DB_CONNECTION`, `DB_URL`, `DB_SSLMODE` | `pgsql`, URL del pooler de Supabase, `require` |
 | `PERIODO_MEDICION` | `O1` u `O2` |
+| `GEMINI_API_KEY` | (opcional) clave de Google AI Studio; sin ella el asistente usa solo reglas |
+| `GEMINI_MODEL` | (opcional) modelo, por defecto `gemini-2.5-flash` |
+| `CONTEXTO_CENTRO` | (opcional) horarios, requisitos y dirección reales que Gemini puede citar |
+| `ASISTENTE_IA` | (opcional) `false` apaga el uso de Gemini |
 
 Las migraciones y el seeder se ejecutan una vez desde la computadora local apuntando a la base de Supabase. Para reducir la latencia, configure la región de las funciones de Vercel cerca de la región de la base de datos.
 
